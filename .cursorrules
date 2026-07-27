@@ -1,0 +1,129 @@
+# Luxe Elixir Cosmetics — Cursor Rules
+# Brand: Luxe Elixir Cosmetics | "Power in Every Drop"
+# Products: Garden Kisses Perfume Oil, Silk & Saffron Perfume Oil (35ml each)
+
+## Stack
+- Next.js 15 App Router, TypeScript, Tailwind CSS
+- shadcn/ui (New York style, CSS variables)
+- Drizzle ORM + Supabase PostgreSQL
+- Supabase Auth (email + OAuth)
+- Stripe (test mode) — multi-currency: ZAR, USD, EUR, GBP
+- next-themes for dark/light mode toggle
+
+## Brand Identity
+- Vibe: Opulent Naturalism — artisanal, sensual, botanical, gold-drenched, feminine power
+- Default theme: DARK (obsidian + gold). Light mode is cream + gold.
+- Photography: warm directional lighting, rich shadows, flowers (dahlias, lilies), silk, water, gold leaf
+
+## Color Tokens (Tailwind)
+Dark mode (default):
+- Background: obsidian (#0a0a0a) → neutral-950
+- Surface: #141210 → custom `surface`
+- Primary accent: liquid gold (#C9A227) → `gold-500`
+- Secondary: amber glass (#7A3B1A) → `amber-800`
+- Text primary: #FAF3E0 → `cream-100`
+- Text secondary: #A8A29E → neutral-400
+- Border: rgba(201, 162, 39, 0.15) → `gold-500/15`
+
+Light mode:
+- Background: champagne silk (#F5E6C8) → `cream-50`
+- Surface: #FAF3E0 → `cream-100`
+- Primary accent: same gold (#C9A227)
+- Text primary: #1A1A1A → neutral-900
+- Text secondary: #525252 → neutral-600
+
+Extended accents:
+- Dahlia wine: #5C1A24 (tertiary, hover states)
+- Sage leaf: #4A6741 (botanical moments)
+- Soft teal: #6B8E9F (accent cool)
+- Rich espresso: #2C1810 (deep shadows)
+
+## Typography
+- Display/Headings: Playfair Display (serif, weights 400/600/700)
+- Body/UI: Inter (sans, weights 300/400/500/600)
+- Accent/Script: Cormorant Garamond Italic (taglines, scent stories)
+- Type scale: H1 48-64px, H2 32-40px, H3 24px, Body 16px, Small 14px, Caption 12px
+
+## UI Patterns
+- Buttons: Gold gradient fill for primary (`bg-gradient-to-r from-gold-400 to-gold-600`). Ghost gold border for secondary.
+- Cards: Subtle warm gradient bg, 1px gold-tinted border, soft shadow.
+- Navigation: Minimal, transparent over hero, solid on scroll. Logo left or centered.
+- Product cards: Large imagery (aspect 3:4), minimal chrome, price in gold, scent note preview.
+- Cart: Slide-out drawer (Sheet component), NOT a page reload.
+- Scent pyramid: Visual 3-tier pyramid on product detail (top/middle/base notes) with color-coded tiers.
+
+## Drizzle Patterns
+- Schema lives in `src/lib/db/schema.ts`
+- All tables use UUID primary keys with `.defaultRandom()`
+- Use relations for product → images, product → scent notes
+- Server Actions in `src/server/actions/` — always return `{ success: boolean, data?, error? }`
+- Use Zod for input validation in every Server Action
+- NEVER write raw SQL in components. Always use Drizzle query builder.
+
+## Next.js 15 Patterns
+- Use React Server Components by default.
+- Only add `'use client'` for interactivity (cart drawer, theme toggle, forms, image gallery).
+- `params` and `searchParams` are Promises — await them.
+- Server Actions for all mutations (cart, checkout, admin CRUD).
+- `output: 'standalone'` in next.config.ts for Coolify deployment.
+
+## Multi-Currency
+- Display prices in ZAR, USD, EUR, GBP.
+- Store base price in GBP in the database.
+- Use a currency selector in the header (client component).
+- Conversion rates can be hardcoded for MVP or fetched from an API.
+- Stripe Checkout handles the actual currency conversion at payment time.
+
+## File Structure
+```
+src/
+  app/
+    (shop)/           # Public storefront
+      page.tsx        # Hero homepage
+      products/
+        page.tsx      # Product grid
+        [slug]/
+          page.tsx    # Product detail with scent pyramid
+      cart/
+        page.tsx      # Cart page (or drawer-only)
+      checkout/
+        page.tsx      # Checkout
+    (admin)/          # Admin dashboard (protected)
+      layout.tsx      # Auth check + admin shell
+      dashboard/
+      products/
+      orders/
+    api/
+      webhooks/stripe/route.ts
+    layout.tsx        # Root layout with ThemeProvider
+    globals.css       # CSS variables for theming
+  components/
+    ui/               # shadcn components (DO NOT MODIFY)
+    blocks/           # Custom compositions
+      product-card.tsx
+      product-gallery.tsx
+      scent-pyramid.tsx
+      cart-drawer.tsx
+      currency-selector.tsx
+      theme-toggle.tsx
+  lib/
+    db/
+      schema.ts       # Drizzle schema
+      index.ts        # Database client
+    utils.ts          # cn() helper
+    currencies.ts     # Currency config & conversion
+  server/
+    actions/
+      products.ts
+      cart.ts
+      checkout.ts
+      orders.ts
+```
+
+## Rules
+1. NEVER modify shadcn/ui components in `components/ui/`. Wrap them in `components/blocks/` or `components/primitives/` if customization is needed.
+2. NEVER commit `.env.local`. Use `.env.local.example` with dummy values.
+3. ALWAYS use the `cn()` utility from `lib/utils.ts` for conditional Tailwind classes.
+4. ALWAYS handle loading and error states in Server Components (Suspense boundaries).
+5. ALWAYS use `revalidatePath()` or `revalidateTag()` after mutations that affect cached data.
+6. Images: Use Next.js `<Image>` with `priority` for hero images. Remote patterns must include `*.supabase.co`.
